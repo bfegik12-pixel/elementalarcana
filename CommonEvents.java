@@ -1,0 +1,130 @@
+package com.elementalarcana.events;
+
+import com.elementalarcana.ElementalArcana;
+import com.elementalarcana.command.ArcanaCommand;
+import com.elementalarcana.data.MagicData;
+import com.elementalarcana.effect.Fx;
+import com.elementalarcana.effect.Tasks;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.ElderGuardian;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = ElementalArcana.MODID)
+public final class CommonEvents {
+    private CommonEvents() {}
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent e) {
+        if (e.phase == TickEvent.Phase.END) Tasks.tickAll();
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent e) {
+        Tasks.clear();
+        MagicData.clearAll();
+    }
+
+    @SubscribeEvent
+    public static void onCommands(RegisterCommandsEvent e) {
+        ArcanaCommand.register(e.getDispatcher());
+    }
+
+    /** Эссенция за убийство: чем грознее моб — тем больше. */
+    @SubscribeEvent
+    public static void onKill(LivingDeathEvent e) {
+        if (!(e.getSource().getEntity() instanceof ServerPlayer sp)) return;
+        LivingEntity victim = e.getEntity();
+        if (victim == sp) return;
+        double hp = victim.getMaxHealth();
+        double atk = victim.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE) ? victim.getAttributeValue(Attributes.ATTACK_DAMAGE) : 0;
+        double armor = victim.getArmorValue();
+        int pts = (int) Math.round(hp * 0.4 + atk * 1.5 + armor * 0.5);
+        if (victim instanceof WitherBoss) pts += 250;
+        if (victim instanceof EnderDragon) pts += 400;
+        if (victim instanceof Warden) pts += 200;
+        if (victim instanceof ElderGuardian) pts += 60;
+        pts = Math.max(1, pts);
+        MagicData.addPoints(sp, pts);
+        MagicData.sync(sp, pts);
+    }
+
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone e) {
+        MagicData.copy(e.getOriginal(), e.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp) MagicData.sync(sp, 0);
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp) {
+            MagicData.clearCooldowns(sp);
+            MagicData.sync(sp, 0);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp) MagicData.sync(sp, 0);
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
+        MagicData.clearCooldowns(e.getEntity());
+    }
+
+    /** Владеющий Огнём не горит, владеющий Льдом не мёрзнет. */
+    @SubscribeEvent
+    public static void onAttack(LivingAttackEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer sp)) return;
+        int el = MagicData.getElement(sp);
+        if (el == 1 && e.getSource().is(DamageTypeTags.IS_FIRE)) {
+            e.setCanceled(true);
+            sp.clearFire();
+        } else if (el == 2 && e.getSource().is(DamageTypes.FREEZE)) {
+            e.setCanceled(true);
+        }
+    }
+
+    /** Аура стихии вокруг игрока. */
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
+        int el = MagicData.getElement(p);
+        if (el == 0 || p.isSpectator()) return;
+        long gt = p.level().getGameTime();
+        if (el == 1 && p.isOnFire() && gt % 10 == 0) p.clearFire();
+        if (gt % 3 != 0) return;
+        ServerLevel l = p.serverLevel();
+        Vec3 pos = p.position();
+        for (int k = 0; k < 3; k++) {
+            double ang = gt * 0.12 + k * 2.094;
+            double y = 0.2 + (Math.sin(gt * 0.1 + k * 2.0) * 0.5 + 0.5) * 1.5;
+            Vec3 v = pos.add(Math.cos(ang) * 0.85, y, Math.sin(ang) * 0.85);
+            Fx.dot(l, el == 1 ? ParticleTypes.FLAME : ParticleTypes.SNOWFLAKE, v);
+        }
+        if (gt % 12 == 0) {
+            Fx.part(l, el == 1 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD, pos.add(0, 0.1, 0), 2, 0.4, 0.05, 0.4, 0.01);
+        }
+    }
+}

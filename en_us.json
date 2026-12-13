@@ -1,0 +1,13 @@
+{
+  "item.elementalarcana.fire_tome": "Tome of Fire",
+  "item.elementalarcana.ice_tome": "Tome of Ice",
+  "itemGroup.elementalarcana": "Elemental Arcana",
+  "key.categories.elementalarcana": "Elemental Arcana",
+  "key.elementalarcana.skill_z": "Skill 1 (Z)",
+  "key.elementalarcana.skill_x": "Skill 2 (X)",
+  "key.elementalarcana.skill_c": "Skill 3 (C)",
+  "key.elementalarcana.skill_v": "Skill 4 (V)",
+  "key.elementalarcana.skill_f": "Movement skill (F)",
+  "key.elementalarcana.skill_b": "Ultimate (B)",
+  "key.elementalarcana.open_tree": "Open skill tree (N)"
+}
