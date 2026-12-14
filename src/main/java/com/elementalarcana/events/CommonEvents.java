@@ -4,10 +4,12 @@ import com.elementalarcana.ElementalArcana;
 import com.elementalarcana.command.ArcanaCommand;
 import com.elementalarcana.data.MagicData;
 import com.elementalarcana.effect.Fx;
+import com.elementalarcana.effect.Stun;
 import com.elementalarcana.effect.Tasks;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -34,12 +36,16 @@ public final class CommonEvents {
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent e) {
-        if (e.phase == TickEvent.Phase.END) Tasks.tickAll();
+        if (e.phase == TickEvent.Phase.END) {
+            Tasks.tickAll();
+            Stun.tick();
+        }
     }
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent e) {
         Tasks.clear();
+        Stun.clear();
         MagicData.clearAll();
     }
 
@@ -98,6 +104,10 @@ public final class CommonEvents {
     /** Владеющий Огнём не горит, владеющий Льдом не мёрзнет. */
     @SubscribeEvent
     public static void onAttack(LivingAttackEvent e) {
+        if (e.getSource().getEntity() instanceof LivingEntity att && Stun.isStunned(att)) {
+            e.setCanceled(true);
+            return;
+        }
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
         int el = MagicData.getElement(sp);
         if (el == 1 && e.getSource().is(DamageTypeTags.IS_FIRE)) {
@@ -108,6 +118,8 @@ public final class CommonEvents {
         } else if (el == 3 && e.getSource().is(DamageTypes.LIGHTNING_BOLT)) {
             e.setCanceled(true);
         } else if (el == 4 && e.getSource().is(DamageTypes.WITHER)) {
+            e.setCanceled(true);
+        } else if (el == 5 && (e.getSource().is(DamageTypes.CACTUS) || e.getSource().is(DamageTypes.IN_WALL))) {
             e.setCanceled(true);
         }
     }
@@ -124,6 +136,9 @@ public final class CommonEvents {
             p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 460, 0, false, false, false));
             p.removeEffect(MobEffects.WITHER);
         }
+        if (el == 5 && gt % 20 == 0 && p.level().getBlockState(p.blockPosition().below()).is(BlockTags.SAND)) {
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, false, false, false));
+        }
         if (gt % 3 != 0) return;
         ServerLevel l = p.serverLevel();
         Vec3 pos = p.position();
@@ -131,10 +146,10 @@ public final class CommonEvents {
             double ang = gt * 0.12 + k * 2.094;
             double y = 0.2 + (Math.sin(gt * 0.1 + k * 2.0) * 0.5 + 0.5) * 1.5;
             Vec3 v = pos.add(Math.cos(ang) * 0.85, y, Math.sin(ang) * 0.85);
-            Fx.dot(l, el == 1 ? ParticleTypes.FLAME : el == 2 ? ParticleTypes.SNOWFLAKE : el == 3 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.PORTAL, v);
+            Fx.dot(l, el == 1 ? ParticleTypes.FLAME : el == 2 ? ParticleTypes.SNOWFLAKE : el == 3 ? ParticleTypes.ELECTRIC_SPARK : el == 4 ? ParticleTypes.PORTAL : Fx.SAND_FALL, v);
         }
         if (gt % 12 == 0) {
-            Fx.part(l, el == 1 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD, pos.add(0, el == 3 ? 1.0 : 0.1, 0), 2, 0.4, 0.05, 0.4, 0.01);
+            Fx.part(l, el == 1 ? ParticleTypes.SOUL_FIRE_FLAME : el == 5 ? Fx.GOLD_DUST : ParticleTypes.END_ROD, pos.add(0, el == 3 ? 1.0 : 0.1, 0), 2, 0.4, 0.05, 0.4, 0.01);
         }
     }
 }

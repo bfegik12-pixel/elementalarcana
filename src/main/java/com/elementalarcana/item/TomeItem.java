@@ -30,7 +30,7 @@ public class TomeItem extends Item {
     }
 
     private String color() { return Skills.color(element); }
-    private String title() { return element == 1 ? "Огня" : element == 2 ? "Льда" : element == 3 ? "Молнии" : "Тьмы"; }
+    private String title() { return element == 1 ? "Огня" : element == 2 ? "Льда" : element == 3 ? "Молнии" : element == 4 ? "Тьмы" : "Песка"; }
 
     @Override
     public boolean isFoil(ItemStack stack) { return true; }
@@ -64,7 +64,8 @@ public class TomeItem extends Item {
         tooltip.add(Component.literal(element == 1 ? "§6Древний фолиант, дышащий жаром."
                 : element == 2 ? "§bДревний фолиант, покрытый инеем."
                 : element == 3 ? "§eДревний фолиант, искрящийся электричеством."
-                : "§5Древний фолиант, поглощающий свет."));
+                : element == 4 ? "§5Древний фолиант, поглощающий свет."
+                : "§6Древний фолиант, шуршащий песком."));
         tooltip.add(Component.literal("§7ПКМ — овладеть стихией (один раз и навсегда)."));
     }
 }

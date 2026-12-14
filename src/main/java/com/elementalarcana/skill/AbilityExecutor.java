@@ -5,6 +5,8 @@ import com.elementalarcana.effect.DarkAbilities;
 import com.elementalarcana.effect.FireAbilities;
 import com.elementalarcana.effect.Fx;
 import com.elementalarcana.effect.IceAbilities;
+import com.elementalarcana.effect.SandAbilities;
+import com.elementalarcana.effect.Stun;
 import com.elementalarcana.effect.StormAbilities;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -17,6 +19,10 @@ public final class AbilityExecutor {
 
     public static void cast(ServerPlayer p, int slot) {
         if (slot < 0 || slot >= Skills.COUNT || p.isSpectator() || !p.isAlive()) return;
+        if (Stun.isStunned(p)) {
+            p.displayClientMessage(Component.literal("§cТы оглушён!"), true);
+            return;
+        }
         int el = MagicData.getElement(p);
         if (el == 0) {
             p.displayClientMessage(Component.literal("§7У тебя нет магии. Найди Древнее святилище и книгу стихии."), true);
@@ -45,7 +51,8 @@ public final class AbilityExecutor {
         if (el == 1) FireAbilities.cast(p, slot);
         else if (el == 2) IceAbilities.cast(p, slot);
         else if (el == 3) StormAbilities.cast(p, slot);
-        else DarkAbilities.cast(p, slot);
+        else if (el == 4) DarkAbilities.cast(p, slot);
+        else SandAbilities.cast(p, slot);
         MagicData.sync(p, 0);
     }
 }

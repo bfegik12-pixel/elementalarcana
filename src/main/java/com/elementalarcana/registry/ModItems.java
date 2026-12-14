@@ -22,6 +22,7 @@ public final class ModItems {
     public static final RegistryObject<Item> STORM_TOME = ITEMS.register("storm_tome", () -> new TomeItem(3));
 
     public static final RegistryObject<Item> DARK_TOME = ITEMS.register("dark_tome", () -> new TomeItem(4));
+    public static final RegistryObject<Item> SAND_TOME = ITEMS.register("sand_tome", () -> new TomeItem(5));
     public static final RegistryObject<Item> RESET_TOME = ITEMS.register("reset_tome", ResetTomeItem::new);
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () ->
@@ -33,6 +34,7 @@ public final class ModItems {
                         out.accept(ICE_TOME.get());
                         out.accept(STORM_TOME.get());
                         out.accept(DARK_TOME.get());
+                        out.accept(SAND_TOME.get());
                         out.accept(RESET_TOME.get());
                     })
                     .build());

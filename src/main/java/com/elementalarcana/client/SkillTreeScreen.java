@@ -54,8 +54,8 @@ public class SkillTreeScreen extends Screen {
         int el = ClientData.element;
         int main = Skills.primary(el), sec = Skills.secondary(el), dark = Skills.dark(el);
 
-        int top = el == 1 ? 0xF0140603 : el == 2 ? 0xF0030A18 : el == 3 ? 0xF0100622 : el == 4 ? 0xF0050208 : 0xF0080812;
-        int bot = el == 1 ? 0xF0381006 : el == 2 ? 0xF00A2140 : el == 3 ? 0xF02A1260 : el == 4 ? 0xF020061A : 0xF0121224;
+        int top = el == 1 ? 0xF0140603 : el == 2 ? 0xF0030A18 : el == 3 ? 0xF0100622 : el == 4 ? 0xF0050208 : el == 5 ? 0xF0221405 : 0xF0080812;
+        int bot = el == 1 ? 0xF0381006 : el == 2 ? 0xF00A2140 : el == 3 ? 0xF02A1260 : el == 4 ? 0xF020061A : el == 5 ? 0xF05A3A10 : 0xF0121224;
         g.fillGradient(0, 0, width, height, top, bot);
 
         // парящие искры / снежинки
@@ -63,7 +63,7 @@ public class SkillTreeScreen extends Screen {
             float sp = 10 + (i % 5) * 6;
             float x = (i * 131f) % Math.max(1, width) + Mth.sin(time * 0.6f + i) * 10f;
             float travel = (i * 57f + time * sp) % Math.max(1, height);
-            float y = el == 2 ? travel : height - travel;
+            float y = (el == 2 || el == 5) ? travel : height - travel;
             int sz = 1 + (i % 3 == 0 ? 1 : 0);
             int a = (int) (60 + 80 * (0.5 + 0.5 * Mth.sin(time * 2f + i)));
             g.fill((int) x, (int) y, (int) x + sz, (int) y + sz, Gfx.argb(a, el == 0 ? 0x8888AA : (i % 4 == 0 ? sec : main)));
@@ -77,7 +77,7 @@ public class SkillTreeScreen extends Screen {
         }
 
         // заголовок
-        String title = el == 1 ? "ДРЕВО ОГНЯ" : el == 2 ? "ДРЕВО ЛЬДА" : el == 3 ? "ДРЕВО МОЛНИИ" : "ДРЕВО ТЬМЫ";
+        String title = el == 1 ? "ДРЕВО ОГНЯ" : el == 2 ? "ДРЕВО ЛЬДА" : el == 3 ? "ДРЕВО МОЛНИИ" : el == 4 ? "ДРЕВО ТЬМЫ" : "ДРЕВО ПЕСКА";
         g.pose().pushPose();
         g.pose().scale(2f, 2f, 1f);
         g.drawCenteredString(font, title, width / 4, 12, Gfx.lerp(main, sec, 0.5f + 0.5f * Mth.sin(time * 2f)));

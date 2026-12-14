@@ -1,7 +1,9 @@
 package com.elementalarcana.effect;
 
+import com.elementalarcana.Config;
 import com.elementalarcana.network.FxPacket;
 import com.elementalarcana.network.Net;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -37,6 +40,8 @@ import java.util.function.Consumer;
 /** Общие помощники для визуальных эффектов и урона. */
 public final class Fx {
     public static final Random R = new Random();
+    public static final BlockParticleOption SAND_FALL = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState());
+    public static final DustParticleOptions GOLD_DUST = dust(1f, 0.78f, 0.2f, 1.3f);
 
     @FunctionalInterface
     public interface DashVisual {
@@ -143,7 +148,7 @@ public final class Fx {
 
     public static void hurt(ServerLevel l, ServerPlayer owner, LivingEntity target, float dmg) {
         target.invulnerableTime = 0;
-        target.hurt(l.damageSources().indirectMagic(owner, owner), dmg);
+        target.hurt(l.damageSources().indirectMagic(owner, owner), (float) (dmg * Config.DAMAGE_MULTIPLIER.get()));
     }
 
     public static void knock(LivingEntity e, Vec3 origin, double horiz, double up) {
@@ -322,14 +327,14 @@ public final class Fx {
 
     // ---------- события ----------
     private static ParticleOptions mainP(int el) {
-        return el == 1 ? ParticleTypes.FLAME : el == 2 ? ParticleTypes.SNOWFLAKE : el == 3 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.PORTAL;
+        return el == 1 ? ParticleTypes.FLAME : el == 2 ? ParticleTypes.SNOWFLAKE : el == 3 ? ParticleTypes.ELECTRIC_SPARK : el == 4 ? ParticleTypes.PORTAL : SAND_FALL;
     }
 
     private static ParticleOptions accP(int el) {
-        return el == 1 ? ParticleTypes.SOUL_FIRE_FLAME : el == 2 ? ParticleTypes.END_ROD : el == 3 ? ParticleTypes.END_ROD : ParticleTypes.SMOKE;
+        return el == 1 ? ParticleTypes.SOUL_FIRE_FLAME : el == 2 ? ParticleTypes.END_ROD : el == 3 ? ParticleTypes.END_ROD : el == 4 ? ParticleTypes.SMOKE : GOLD_DUST;
     }
 
-    private static int flashRgb(int el) { return el == 1 ? 0xFF8A2A : el == 2 ? 0x8FE3FF : el == 3 ? 0xFFF08A : 0x9A2BD0; }
+    private static int flashRgb(int el) { return el == 1 ? 0xFF8A2A : el == 2 ? 0x8FE3FF : el == 3 ? 0xFFF08A : el == 4 ? 0x9A2BD0 : 0xFFD060; }
 
     /** Вспышка в руке при каждом касте. */
     public static void castBurst(ServerPlayer p, int el) {
@@ -374,7 +379,7 @@ public final class Fx {
         realBolt(l, c0);
         sound(l, c0, SoundEvents.BEACON_ACTIVATE, 1.4f, el == 1 ? 0.7f : 1.3f);
         sound(l, c0, SoundEvents.ENCHANTMENT_TABLE_USE, 1.5f, 0.8f);
-        sound(l, c0, el == 1 ? SoundEvents.BLAZE_SHOOT : el == 2 ? SoundEvents.PLAYER_HURT_FREEZE : el == 3 ? SoundEvents.TRIDENT_THUNDER : SoundEvents.WARDEN_HEARTBEAT, 1.5f, 0.6f);
+        sound(l, c0, el == 1 ? SoundEvents.BLAZE_SHOOT : el == 2 ? SoundEvents.PLAYER_HURT_FREEZE : el == 3 ? SoundEvents.TRIDENT_THUNDER : el == 4 ? SoundEvents.WARDEN_HEARTBEAT : SoundEvents.SAND_BREAK, 1.5f, 0.6f);
         screen(l, c0, 40, 0.9f, 30, flashRgb(el), 16);
         ParticleOptions main = mainP(el);
         ParticleOptions acc = accP(el);
