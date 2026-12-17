@@ -42,6 +42,8 @@ public final class Fx {
     public static final Random R = new Random();
     public static final BlockParticleOption SAND_FALL = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState());
     public static final DustParticleOptions GOLD_DUST = dust(1f, 0.78f, 0.2f, 1.3f);
+    public static final DustParticleOptions WATER_DUST = dust(0.3f, 0.65f, 1f, 1.3f);
+    public static final DustParticleOptions LEAF_DUST = dust(0.35f, 0.85f, 0.3f, 1.3f);
 
     @FunctionalInterface
     public interface DashVisual {
@@ -327,14 +329,14 @@ public final class Fx {
 
     // ---------- события ----------
     private static ParticleOptions mainP(int el) {
-        return el == 1 ? ParticleTypes.FLAME : el == 2 ? ParticleTypes.SNOWFLAKE : el == 3 ? ParticleTypes.ELECTRIC_SPARK : el == 4 ? ParticleTypes.PORTAL : SAND_FALL;
+        return el == 1 ? ParticleTypes.FLAME : el == 2 ? ParticleTypes.SNOWFLAKE : el == 3 ? ParticleTypes.ELECTRIC_SPARK : el == 4 ? ParticleTypes.PORTAL : el == 5 ? SAND_FALL : el == 6 ? ParticleTypes.SPLASH : ParticleTypes.HAPPY_VILLAGER;
     }
 
     private static ParticleOptions accP(int el) {
-        return el == 1 ? ParticleTypes.SOUL_FIRE_FLAME : el == 2 ? ParticleTypes.END_ROD : el == 3 ? ParticleTypes.END_ROD : el == 4 ? ParticleTypes.SMOKE : GOLD_DUST;
+        return el == 1 ? ParticleTypes.SOUL_FIRE_FLAME : el == 2 ? ParticleTypes.END_ROD : el == 3 ? ParticleTypes.END_ROD : el == 4 ? ParticleTypes.SMOKE : el == 5 ? GOLD_DUST : el == 6 ? WATER_DUST : LEAF_DUST;
     }
 
-    private static int flashRgb(int el) { return el == 1 ? 0xFF8A2A : el == 2 ? 0x8FE3FF : el == 3 ? 0xFFF08A : el == 4 ? 0x9A2BD0 : 0xFFD060; }
+    private static int flashRgb(int el) { return el == 1 ? 0xFF8A2A : el == 2 ? 0x8FE3FF : el == 3 ? 0xFFF08A : el == 4 ? 0x9A2BD0 : el == 5 ? 0xFFD060 : el == 6 ? 0x6FC8FF : 0xB6FF8A; }
 
     /** Вспышка в руке при каждом касте. */
     public static void castBurst(ServerPlayer p, int el) {
@@ -379,7 +381,7 @@ public final class Fx {
         realBolt(l, c0);
         sound(l, c0, SoundEvents.BEACON_ACTIVATE, 1.4f, el == 1 ? 0.7f : 1.3f);
         sound(l, c0, SoundEvents.ENCHANTMENT_TABLE_USE, 1.5f, 0.8f);
-        sound(l, c0, el == 1 ? SoundEvents.BLAZE_SHOOT : el == 2 ? SoundEvents.PLAYER_HURT_FREEZE : el == 3 ? SoundEvents.TRIDENT_THUNDER : el == 4 ? SoundEvents.WARDEN_HEARTBEAT : SoundEvents.SAND_BREAK, 1.5f, 0.6f);
+        sound(l, c0, el == 1 ? SoundEvents.BLAZE_SHOOT : el == 2 ? SoundEvents.PLAYER_HURT_FREEZE : el == 3 ? SoundEvents.TRIDENT_THUNDER : el == 4 ? SoundEvents.WARDEN_HEARTBEAT : el == 5 ? SoundEvents.SAND_BREAK : el == 6 ? SoundEvents.PLAYER_SPLASH : SoundEvents.BONE_MEAL_USE, 1.5f, 0.6f);
         screen(l, c0, 40, 0.9f, 30, flashRgb(el), 16);
         ParticleOptions main = mainP(el);
         ParticleOptions acc = accP(el);

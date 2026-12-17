@@ -5,7 +5,9 @@ import com.elementalarcana.effect.DarkAbilities;
 import com.elementalarcana.effect.FireAbilities;
 import com.elementalarcana.effect.Fx;
 import com.elementalarcana.effect.IceAbilities;
+import com.elementalarcana.effect.NatureAbilities;
 import com.elementalarcana.effect.SandAbilities;
+import com.elementalarcana.effect.WaterAbilities;
 import com.elementalarcana.effect.Stun;
 import com.elementalarcana.effect.StormAbilities;
 import net.minecraft.network.chat.Component;
@@ -52,7 +54,9 @@ public final class AbilityExecutor {
         else if (el == 2) IceAbilities.cast(p, slot);
         else if (el == 3) StormAbilities.cast(p, slot);
         else if (el == 4) DarkAbilities.cast(p, slot);
-        else SandAbilities.cast(p, slot);
+        else if (el == 5) SandAbilities.cast(p, slot);
+        else if (el == 6) WaterAbilities.cast(p, slot);
+        else NatureAbilities.cast(p, slot);
         MagicData.sync(p, 0);
     }
 }

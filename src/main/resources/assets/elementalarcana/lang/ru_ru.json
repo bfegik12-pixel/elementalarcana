@@ -13,5 +13,7 @@
   "item.elementalarcana.storm_tome": "Фолиант Молнии",
   "item.elementalarcana.dark_tome": "Фолиант Тьмы",
   "item.elementalarcana.reset_tome": "Фолиант Забвения",
-  "item.elementalarcana.sand_tome": "Фолиант Песка"
+  "item.elementalarcana.sand_tome": "Фолиант Песка",
+  "item.elementalarcana.water_tome": "Фолиант Воды",
+  "item.elementalarcana.nature_tome": "Фолиант Природы"
 }

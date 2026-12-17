@@ -121,6 +121,10 @@ public final class CommonEvents {
             e.setCanceled(true);
         } else if (el == 5 && (e.getSource().is(DamageTypes.CACTUS) || e.getSource().is(DamageTypes.IN_WALL))) {
             e.setCanceled(true);
+        } else if (el == 6 && e.getSource().is(DamageTypes.DROWN)) {
+            e.setCanceled(true);
+        } else if (el == 7 && (e.getSource().is(DamageTypes.SWEET_BERRY_BUSH) || e.getSource().is(DamageTypes.CACTUS))) {
+            e.setCanceled(true);
         }
     }
 
@@ -139,6 +143,14 @@ public final class CommonEvents {
         if (el == 5 && gt % 20 == 0 && p.level().getBlockState(p.blockPosition().below()).is(BlockTags.SAND)) {
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, false, false, false));
         }
+        if (el == 6 && gt % 20 == 0) {
+            p.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 60, 0, false, false, false));
+            if (p.isInWater()) p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 60, 0, false, false, false));
+        }
+        if (el == 7 && gt % 20 == 0) {
+            p.removeEffect(MobEffects.POISON);
+            if (gt % 60 == 0 && p.getHealth() < p.getMaxHealth() && p.level().getBlockState(p.blockPosition().below()).is(BlockTags.DIRT)) p.heal(1f);
+        }
         if (gt % 3 != 0) return;
         ServerLevel l = p.serverLevel();
         Vec3 pos = p.position();
@@ -146,10 +158,10 @@ public final class CommonEvents {
             double ang = gt * 0.12 + k * 2.094;
             double y = 0.2 + (Math.sin(gt * 0.1 + k * 2.0) * 0.5 + 0.5) * 1.5;
             Vec3 v = pos.add(Math.cos(ang) * 0.85, y, Math.sin(ang) * 0.85);
-            Fx.dot(l, el == 1 ? ParticleTypes.FLAME : el == 2 ? ParticleTypes.SNOWFLAKE : el == 3 ? ParticleTypes.ELECTRIC_SPARK : el == 4 ? ParticleTypes.PORTAL : Fx.SAND_FALL, v);
+            Fx.dot(l, el == 1 ? ParticleTypes.FLAME : el == 2 ? ParticleTypes.SNOWFLAKE : el == 3 ? ParticleTypes.ELECTRIC_SPARK : el == 4 ? ParticleTypes.PORTAL : el == 5 ? Fx.SAND_FALL : el == 6 ? ParticleTypes.SPLASH : ParticleTypes.HAPPY_VILLAGER, v);
         }
         if (gt % 12 == 0) {
-            Fx.part(l, el == 1 ? ParticleTypes.SOUL_FIRE_FLAME : el == 5 ? Fx.GOLD_DUST : ParticleTypes.END_ROD, pos.add(0, el == 3 ? 1.0 : 0.1, 0), 2, 0.4, 0.05, 0.4, 0.01);
+            Fx.part(l, el == 1 ? ParticleTypes.SOUL_FIRE_FLAME : el == 5 ? Fx.GOLD_DUST : el == 6 ? Fx.WATER_DUST : el == 7 ? Fx.LEAF_DUST : ParticleTypes.END_ROD, pos.add(0, el == 3 ? 1.0 : 0.1, 0), 2, 0.4, 0.05, 0.4, 0.01);
         }
     }
 }

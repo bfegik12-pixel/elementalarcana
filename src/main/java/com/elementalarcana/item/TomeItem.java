@@ -30,7 +30,7 @@ public class TomeItem extends Item {
     }
 
     private String color() { return Skills.color(element); }
-    private String title() { return element == 1 ? "Огня" : element == 2 ? "Льда" : element == 3 ? "Молнии" : element == 4 ? "Тьмы" : "Песка"; }
+    private String title() { return element == 1 ? "Огня" : element == 2 ? "Льда" : element == 3 ? "Молнии" : element == 4 ? "Тьмы" : element == 5 ? "Песка" : element == 6 ? "Воды" : "Природы"; }
 
     @Override
     public boolean isFoil(ItemStack stack) { return true; }
@@ -65,7 +65,9 @@ public class TomeItem extends Item {
                 : element == 2 ? "§bДревний фолиант, покрытый инеем."
                 : element == 3 ? "§eДревний фолиант, искрящийся электричеством."
                 : element == 4 ? "§5Древний фолиант, поглощающий свет."
-                : "§6Древний фолиант, шуршащий песком."));
+                : element == 5 ? "§6Древний фолиант, шуршащий песком."
+                : element == 6 ? "§9Древний фолиант, пропитанный морской водой."
+                : "§aДревний фолиант, оплетённый лозами."));
         tooltip.add(Component.literal("§7ПКМ — овладеть стихией (один раз и навсегда)."));
     }
 }
